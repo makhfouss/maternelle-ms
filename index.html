@@ -24,7 +24,7 @@ main{max-width:900px;margin:0 auto;padding:16px;text-align:center}
 .huge{font-size:6em;line-height:1.1;font-weight:bold}
 .emoji{font-size:3.2em;letter-spacing:.1em;line-height:1.4}
 .opt{font-size:2.6em;font-weight:bold;min-width:110px;min-height:100px;border:6px solid transparent}
-.opt.ko{border-color:#ff6b6b;animation:sh .3s}.opt.ok{border-color:#51cf66;background:#d3f9d8}
+.opt.txt{font-size:.9em;min-height:70px;min-width:220px;text-align:center}.opt.ko{border-color:#ff6b6b;animation:sh .3s}.opt.ok{border-color:#51cf66;background:#d3f9d8}
 .opts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .dots{display:flex;gap:10px;justify-content:center;margin:6px 0}
 .dot{width:20px;height:20px;border-radius:50%;background:#dee2e6}.dot.on{background:#fcc419}
@@ -37,9 +37,22 @@ main{max-width:900px;margin:0 auto;padding:16px;text-align:center}
 .ok-btn{background:#51cf66;color:#fff;font-size:1.3em}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .row{display:flex;justify-content:space-between;text-align:left;padding:8px 0;border-bottom:1px solid #eee;font-size:.8em}
+.lf{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0}
+.lt{width:84px;height:84px;border-radius:50%;border:4px solid #33336b;background:#fff;font-size:2.4em;padding:0;box-shadow:none;font-weight:bold;transition:background .2s}
+.lt.cap{border-radius:22px}.lt.ko{animation:sh .3s;border-color:#ff6b6b}
+.pal{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pal button{width:54px;height:54px;border-radius:50%;padding:0;border:3px solid #fff}
+.pal .sel{outline:6px solid #33336b}
+input{user-select:text;-webkit-user-select:text;font:inherit;font-size:1.3em;padding:12px;border-radius:16px;border:4px solid #4dabf7;text-align:center;width:90%;max-width:360px}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.slot{width:70px;height:84px;border-bottom:6px solid #cc5de8;font-size:3em;font-weight:bold;line-height:84px;color:#33336b}
+.slot.ghost{color:#dbe4ee}
+.lt.hint{outline:6px solid #51cf66;animation:sh .6s infinite}.lt.used{opacity:.25}
 </style></head><body>
 <header><button class="hb" onclick="home()">🏠</button><span id="tot"></span><button class="hb" onclick="parents()">👨‍👩‍👧</button></header>
 <main id="app"></main>
+<script>var STORIES=[];function S(o){o.p=o.p.split("\n").filter(Boolean);STORIES.push(o)}</script>
+<script src="stories1.js"></script><script src="stories2.js"></script><script src="stories3.js"></script><script src="ordre.js"></script>
 <script>
 const $=h=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstElementChild};
 const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)];
@@ -81,15 +94,149 @@ const GAMES={
   {id:"n4",t:"Où y en a-t-il le plus ?",e:"⚖️",run:()=>quiz("n4","Où y en a-t-il le plus ?",()=>{let a=1+rnd(8),b=1+rnd(8);while(a==b)b=1+rnd(8);const o=pick(OBJ);return{say:"Où y en a-t-il le plus ?",show:"",opts:[{h:'<span style="font-size:.7em">'+o.repeat(a)+'</span>',v:0},{h:'<span style="font-size:.7em">'+o.repeat(b)+'</span>',v:1}],ok:a>b?0:1,wide:1}})},
   {id:"n5",t:"Le chiffre qui manque",e:"❓",run:()=>quiz("n5","Le chiffre qui manque",()=>{const s=rnd(7),b=1+rnd(3),t=s+b;const seq=[0,1,2,3,4].map(j=>j==b?'<span class="blank">&nbsp;</span>':s+j).join(" ");return{say:"Quel chiffre manque ?",show:'<div class="huge" style="font-size:3.5em">'+seq+'</div>',opts:near(t,11,3).map(v=>({h:v,v,s:NUM[v]})),ok:t}})},
   {id:"n6",t:"Le chiffre et les objets",e:"🎯",run:()=>quiz("n6","Le chiffre et les objets",()=>{const n=1+rnd(8);const o=pick(OBJ);return{say:"Trouve le bon nombre d'objets pour le chiffre "+NUM[n],show:'<div class="huge">'+n+'</div>',opts:near(n,11,3,1).map(v=>({h:'<span style="font-size:.6em">'+o.repeat(v)+'</span>',v,s:NUM[v]})),ok:n,wide:1}})}]};
+const PAL=["#ff6b6b","#ff922b","#fcc419","#51cf66","#4dabf7","#cc5de8"];
+const ALPHA=[...Array(26).keys()].map(L);
+function colorGame(cfg){stop();let col=PAL[0],err=0,done=false;app.innerHTML="<h1>"+cfg.t+"</h1>";
+ const card=$('<div class="card"></div>');
+ if(cfg.word)card.append($('<div class="emoji">'+cfg.emoji+'</div>'),$('<div class="huge" style="font-size:2.6em">'+(cfg.disp||cfg.word.toUpperCase())+'</div>'));
+ const hear=$('<button class="hb">🔊 Écouter</button>');hear.onclick=()=>say(cfg.say);card.append(hear);
+ const pal=$('<div class="pal" style="margin-top:12px"></div>');
+ PAL.forEach(c=>{const b=$('<button style="background:'+c+'"></button>');if(c==col)b.classList.add("sel");b.onclick=()=>{col=c;[...pal.children].forEach(x=>x.classList.remove("sel"));b.classList.add("sel")};pal.append(b)});
+ card.append(pal);const f=$('<div class="lf"></div>');card.append(f);app.append(card);
+ const btns=shuffle(cfg.letters).map(l=>{const b=$('<button class="lt'+(l==l.toUpperCase()?" cap":"")+'">'+l+'</button>');b.dataset.l=l;f.append(b);return b});
+ const goal=cfg.word?new Set(cfg.word.toUpperCase().split("").map(x=>cfg.lower?x.toLowerCase():x)):null;
+ function finish(){if(done)return;done=true;const st=err==0?3:err<=3?2:1;award(cfg.id,st);beep([523,659,784,1047,1319],.1);confetti(140);say("Bravo !");
+  const m=$('<div><div class="stars">'+"⭐".repeat(st)+'</div></div>');const r=$('<button class="ok-btn">🔁 Encore</button>'),b=$('<button>↩️ Retour</button>');r.onclick=()=>colorGame(cfg);b.onclick=()=>cfg.back?cfg.back():menu("color");m.append(r,$("<span> </span>"),b);app.append(m)}
+ if(goal){btns.forEach(b=>b.onclick=()=>{if(done)return;const l=b.dataset.l;if(goal.has(l)){b.style.background=col;say(NAMES[l.toUpperCase().charCodeAt(0)-65]);beep([660],.05);if(btns.filter(x=>goal.has(x.dataset.l)).every(x=>x.style.background))setTimeout(finish,600)}else{err++;b.classList.add("ko");beep([220,180],.15);say("Cette lettre n'est pas dans le mot");setTimeout(()=>b.classList.remove("ko"),500)}})}
+ else{btns.forEach(b=>b.onclick=()=>{b.style.background=col;say(NAMES[b.dataset.l.toUpperCase().charCodeAt(0)-65]);beep([660],.05)});
+  const ok=$('<button class="ok-btn">✅ Valider</button>');ok.onclick=()=>{const cs=[];let g=true;cfg.pairs.forEach(p=>{const a=btns.find(x=>x.dataset.l==p[0]).style.background,b=btns.find(x=>x.dataset.l==p[1]).style.background;if(!a||a!=b)g=false;cs.push(a)});if(new Set(cs).size<cs.length)g=false;if(g)finish();else{err++;beep([220,180],.15);say("Presque ! Une même couleur pour chaque paire, et une couleur différente pour chaque paire.")}};card.append(ok)}
+ setTimeout(()=>say(cfg.say),300)}
+GAMES.alpha.push(
+ {id:"c1",t:"Colorie le mot MUGUET",e:"💐",run:()=>colorGame({id:"c1",t:"Colorie les lettres du mot",word:"muguet",emoji:"💐",letters:[...ALPHA,"A","U"],say:"Colorie les lettres du mot muguet : M, U, G, U, E, T."})},
+ {id:"c2",t:"Colorie le mot PAQUES",e:"🧺",run:()=>colorGame({id:"c2",t:"Colorie les lettres du mot",word:"paques",emoji:"🧺🥚",letters:[...ALPHA,"A"],say:"Colorie les lettres du mot Pâques : P, A, Q, U, E, S."})},
+ {id:"c3",t:"Colorie le mot fourmi",e:"🐜",run:()=>colorGame({id:"c3",t:"Colorie les lettres du mot",word:"fourmi",lower:1,emoji:"🐜",letters:"pfmbocyrtvluixz".split(""),say:"Colorie les lettres du mot fourmi : f, o, u, r, m, i."})},
+ {id:"c4",t:"Même couleur, même lettre",e:"🎨",run:()=>colorGame({id:"c4",t:"Une couleur par paire",letters:["A","a","E","e","I","i","O","o","U","u"],pairs:[["A","a"],["E","e"],["I","i"],["O","o"],["U","u"]],say:"Colorie la grande lettre et la petite lettre qui sont pareilles de la même couleur."})}
+);
+function askName(after){after=after||nameGame;stop();app.innerHTML="<h1>✏️ Écris ton prénom</h1>";
+ const c=$('<div class="card"><p>Un adulte écrit le prénom de l\'enfant ici :</p></div>');
+ const i=$('<input maxlength="20" placeholder="Prénom" autocapitalize="words">'),b=$('<button class="ok-btn" style="margin-top:14px">✅ Enregistrer</button>');
+ i.value=localStorage.getItem("msname")||"";
+ b.onclick=()=>{if(i.value.trim()){localStorage.setItem("msname",i.value.trim());after()}};
+ c.append(i,$("<br>"),b);app.append(c);}
+function nameGame(nm0,back0){stop();const own=typeof nm0!="string";const nm=own?(localStorage.getItem("msname")||""):nm0;const back=own?()=>menu("name"):back0;
+ const letters=nm.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"").split("").filter(Boolean);
+ if(!letters.length)return askName();
+ let pos=0,err=0,run=0,model=true;
+ app.innerHTML="<h1>✏️ Écris "+nm+"</h1>";
+ const card=$('<div class="card"></div>');
+ const hear=$('<button class="hb">🔊 Écouter</button>');hear.onclick=()=>say("Touche les lettres dans l'ordre pour écrire "+nm+". Commence par la lettre "+NAMES[letters[0].charCodeAt(0)-65]);
+ const mdl=$('<button class="hb">👀 Avec modèle</button>');
+ const chg=$('<button class="hb">✏️ Changer de prénom</button>');chg.onclick=()=>askName();
+ card.append(hear,$("<span> </span>"),mdl,$("<span> </span>"),chg);if(!own)chg.remove();
+ const slots=$('<div class="slots"></div>');const sl=letters.map(l=>{const d=$('<div class="slot ghost">'+l+'</div>');slots.append(d);return d});
+ mdl.onclick=()=>{model=!model;mdl.textContent=model?"👀 Avec modèle":"🙈 Sans modèle";sl.forEach((d,i)=>{if(i>=pos)d.style.visibility=model?"visible":"hidden"})};
+ const pool=[...letters];const extra=ALPHA.filter(x=>!letters.includes(x));shuffle(extra).slice(0,Math.min(4,Math.max(2,8-letters.length))).forEach(x=>pool.push(x));
+ const f=$('<div class="lf"></div>');
+ const tiles=shuffle(pool).map((l,k)=>{const b=$('<button class="lt cap">'+l+'</button>');b.dataset.l=l;f.append(b);return b});
+ card.append(slots,f);app.append(card);
+ function hint(){tiles.forEach(t=>t.classList.remove("hint"));const t=tiles.find(x=>!x.classList.contains("used")&&x.dataset.l==letters[pos]);if(t)t.classList.add("hint")}
+ tiles.forEach(b=>b.onclick=()=>{if(pos>=letters.length||b.classList.contains("used"))return;
+  if(b.dataset.l==letters[pos]){const d=sl[pos];d.classList.remove("ghost");d.style.visibility="visible";d.textContent=letters[pos];b.classList.add("used");b.classList.remove("hint");say(NAMES[letters[pos].charCodeAt(0)-65]);beep([660,784],.06);pos++;run=0;
+   if(pos==letters.length)setTimeout(finish,700);}
+  else{err++;run++;b.classList.add("ko");beep([220,180],.15);setTimeout(()=>b.classList.remove("ko"),500);if(run>=2)hint()}});
+ function finish(){const st=err==0?3:err<=3?2:1;award(own?"p1":"p3",st);beep([523,659,784,1047,1319,1568],.1);confetti(160);say("Bravo ! Tu as écrit "+nm);
+  const m=$('<div><div class="huge" style="font-size:3em">'+nm+'</div><div class="stars">'+"⭐".repeat(st)+'</div></div>');
+  const r=$('<button class="ok-btn">🔁 Encore</button>'),b=$('<button>↩️ Retour</button>');r.onclick=()=>nameGame(own?undefined:nm,back);b.onclick=back;m.append(r,$("<span> </span>"),b);app.append(m)}
+ setTimeout(()=>hear.onclick(),300)}
+GAMES.alpha.push({id:"p1",t:"Écris ton prénom",e:"✏️",run:()=>nameGame()});
+const CW=[["chat","🐱"],["lion","🦁"],["lune","🌙"],["pomme","🍎"],["fleur","🌸"],["soleil","☀️"],["maison","🏠"],["ballon","🎈"],["robot","🤖"],["tortue","🐢"],["papa","👨"],["maman","👩"],["école","🏫"],["vélo","🚲"],["glace","🍦"],["fraise","🍓"],["poisson","🐟"],["gâteau","🎂"],["noël","🎄"],["neige","⛄"]];
+const bare=w=>w.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let CWLOW=false;
+function pickWord(){stop();app.innerHTML="<h1>🖍️ Choisis un mot</h1>";
+ const sw=$('<button class="hb"></button>');const upd=()=>sw.textContent=CWLOW?"abc  (petites lettres)":"ABC  (grandes lettres)";upd();
+ sw.onclick=()=>{CWLOW=!CWLOW;upd()};app.append(sw);
+ const g=$('<div class="grid" style="margin-top:14px"></div>');
+ CW.forEach(([w,e],i)=>{const b=$(`<button class="tile ${COL[i%6]}"><span class="em">${e}</span>${CWLOW?w:w.toUpperCase()}</button>`);
+  b.onclick=()=>{const base=bare(w),low=CWLOW;const ls=base.split("");const word=low?base.toLowerCase():base.toUpperCase();
+   let letters;if(low){const ex=shuffle("abcdefghijklmnopqrstuvwxyz".split("").filter(x=>!ls.includes(x))).slice(0,Math.max(5,14-ls.length));letters=[...ls,...ex]}else letters=[...ALPHA,...new Set(ls.map(x=>x.toUpperCase()))];
+   colorGame({id:"cw",t:"Colorie les lettres du mot",word:base,lower:low,disp:low?w:w.toUpperCase(),emoji:e,letters:low?letters:letters,back:pickWord,say:"Colorie les lettres du mot "+w+" : "+ls.map(x=>NAMES[x.toUpperCase().charCodeAt(0)-65]).join(", ")+"."})};
+  g.append(b)});
+ app.append(g)}
+GAMES.alpha.push({id:"cw",t:"Colorie plein d'autres mots",e:"🖍️",run:()=>pickWord()});
+GAMES.color=GAMES.alpha.filter(x=>["c1","c2","c3","c4","cw"].includes(x.id));GAMES.alpha=GAMES.alpha.filter(x=>!GAMES.color.includes(x));
+function colorName(){const nm=localStorage.getItem("msname")||"";if(!bare(nm).replace(/[^A-Za-z]/g,""))return askName(colorName);colorNameOf(nm,()=>menu("name"),"p2","Colorie ton prénom")}
+function colorNameOf(nm,back,id,title){const base=bare(nm).toUpperCase().replace(/[^A-Z]/g,"");
+ colorGame({id,t:title,word:base,disp:nm.toUpperCase(),emoji:"🌟",letters:[...ALPHA,...new Set(base.split(""))],back,say:"Colorie les lettres du prénom "+nm+" : "+base.split("").map(x=>NAMES[x.charCodeAt(0)-65]).join(", ")+"."})}
+GAMES.alpha.push({id:"p2",t:"Colorie ton prénom",e:"🌟",run:()=>colorName()});
+const FE=["👩","👨","👧","👦","👵","👴","🐶","🐱","🧑"];
+const proches=()=>JSON.parse(localStorage.getItem("msproches")||"[]");
+const setProches=a=>localStorage.setItem("msproches",JSON.stringify(a));
+function famille(){stop();const L=proches();if(!L.length)return gererFamille();
+ app.innerHTML="<h1>👨‍👩‍👧 Ma famille</h1>";const g=$('<div class="grid"></div>');
+ L.forEach((p,i)=>{const b=$(`<button class="tile ${COL[i%6]}"><span class="em">${p.e}</span>${p.n}</button>`);b.onclick=()=>choisir(p);g.append(b)});
+ app.append(g);const m=$('<button class="hb" style="margin-top:16px">➕ Ajouter / modifier (adulte)</button>');m.onclick=gererFamille;app.append(m)}
+function choisir(p){stop();app.innerHTML=`<h1>${p.e} ${p.n}</h1>`;const g=$('<div class="big"></div>');
+ const a=$('<button class="tile c1"><span class="em">✏️</span>Écrire le prénom</button>'),b=$('<button class="tile c2"><span class="em">🖍️</span>Colorier le prénom</button>');
+ a.onclick=()=>nameGame(p.n,famille);b.onclick=()=>colorNameOf(p.n,famille,"p3","Colorie le prénom");g.append(a,b);app.append(g);say(p.n)}
+function gererFamille(){stop();app.innerHTML="<h1>Ajouter un proche</h1>";
+ const c=$('<div class="card"><p>Un adulte ajoute les prénoms (papa, maman, frère, sœur, copain…) :</p></div>');
+ let emo=FE[0];const ep=$('<div class="pal"></div>');FE.forEach(e=>{const b=$('<button style="background:#fff;font-size:1.5em">'+e+'</button>');if(e==emo)b.classList.add("sel");b.onclick=()=>{emo=e;[...ep.children].forEach(x=>x.classList.remove("sel"));b.classList.add("sel")};ep.append(b)});
+ const i=$('<input maxlength="20" placeholder="Prénom">'),add=$('<button class="ok-btn" style="margin-top:12px">➕ Ajouter</button>');
+ add.onclick=()=>{const n=i.value.trim();if(!bare(n).replace(/[^A-Za-z]/g,""))return;const L=proches();L.push({n,e:emo});setProches(L);gererFamille()};
+ c.append(ep,$("<br>"),i,$("<br>"),add);app.append(c);
+ const L=proches();const lst=$('<div class="card" style="text-align:left"></div>');
+ L.forEach((p,k)=>{const r=$('<div class="row"><span>'+p.e+' '+p.n+'</span></div>');const d=$('<button style="padding:2px 12px">🗑️</button>');d.onclick=()=>{L.splice(k,1);setProches(L);gererFamille()};r.append(d);lst.append(r)});
+ if(L.length)app.append(lst);
+ const back=$('<button class="ok-btn">✅ Terminé</button>');back.onclick=()=>{proches().length?famille():menu("name")};app.append(back)}
+GAMES.alpha.push({id:"p3",t:"Les prénoms de ma famille",e:"👨‍👩‍👧",run:()=>famille()});
+GAMES.name=GAMES.alpha.filter(x=>["p1","p2","p3"].includes(x.id));GAMES.alpha=GAMES.alpha.filter(x=>!GAMES.name.includes(x));
+function chunks(t){return (t.match(/[^.!?»]+[.!?»]*\s*/g)||[t]).map(x=>x.trim()).filter(Boolean)}
+function readList(lines,els,done){const tok=++playing;let i=0,j=0;const ch=lines.map(chunks);
+ (function nxt(){if(tok!=playing)return;if(i>=lines.length){els.forEach(e=>e.classList.remove("on"));done&&done();return}
+  if(j==0){els.forEach((e,k)=>e.classList.toggle("on",k==i));try{els[i].scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}
+  const u=new SpeechSynthesisUtterance(ch[i][j]);u.lang="fr-FR";u.rate=.8;u.pitch=1.1;
+  u.onend=u.onerror=()=>{if(tok!=playing)return;j++;if(j>=ch[i].length){i++;j=0}nxt()};speechSynthesis.speak(u)})()}
+function story(s){stop();app.innerHTML=`<h1>${s.e} ${s.t}</h1>`;
+ const row=$('<div class="opts" style="margin-bottom:12px"></div>');
+ const play=$("<button class='ok-btn'>▶️ Écouter l'histoire</button>"),st=$("<button>⏹️</button>"),qz=$("<button style='background:#ffe066'>❓ Quiz</button>"),gl=$("<button style='background:#d0ebff'>📚 Mots difficiles</button>"),od=$("<button style='background:#d3f9d8'>🔢 Remets dans l'ordre</button>"),bk=$("<button>⬅ Histoires</button>");
+ const c=$('<div class="card" style="text-align:left"></div>');
+ const els=s.p.map(t=>{const d=$(`<div class="line" style="text-align:left;font-size:.85em">${t}</div>`);d.onclick=()=>{stop();say(t,.8)};c.append(d);return d});
+ play.onclick=()=>readList(s.p,els,()=>{beep([523,659,784,1047]);confetti(50);award(s.id,1);say("Fin de l'histoire. Tu veux faire le quiz ?")});
+ st.onclick=()=>{stop();els.forEach(e=>e.classList.remove("on"))};
+ od.onclick=()=>ordreGame(s);qz.onclick=()=>storyQuiz(s);gl.onclick=()=>glossary(s);bk.onclick=()=>menu("story");
+ row.append(play,st,od,qz,gl,bk);app.append(row,c)}
+function storyQuiz(s){let k=0;const qs=s.q;
+ quiz(s.id,"Quiz : "+s.t,()=>{const[q,o,a]=qs[k++%qs.length];return{say:q,txt:1,show:'<div style="font-size:.9em;margin:6px 0">'+q+'</div>',opts:shuffle(o.map(x=>({h:x,v:x,s:x}))),ok:o[a]}},qs.length,()=>story(s))}
+function glossary(s){stop();app.innerHTML=`<h1>📚 Mots difficiles</h1><p>${s.e} ${s.t}</p>`;
+ const g=$('<div class="card" style="text-align:left"></div>');
+ s.g.forEach(([w,d],i)=>{const r=$(`<div class="line" style="text-align:left"><b>🔊 ${w}</b><br><span style="font-size:.8em">${d}</span></div>`);r.onclick=()=>say(w+". "+d,.8);g.append(r)});
+ const b=$("<button>⬅ Retour à l'histoire</button>");b.onclick=()=>story(s);app.append(b,g)}
+function ordreGame(s){stop();const st=ORDRE[s.id];if(!st)return;let pos=0,err=0;
+ app.innerHTML=`<h1>🔢 Remets l'histoire dans l'ordre</h1><p>${s.e} ${s.t}</p>`;
+ const card=$('<div class="card"></div>');const hear=$('<button class="hb">🔊 Écouter</button>');
+ hear.onclick=()=>say("Touche les images dans l'ordre de l'histoire. Qu'est-ce qui arrive en premier ?");
+ const slots=$('<div class="lf"></div>');
+ const sl=st.map((x,i)=>{const d=$('<div style="width:96px;height:96px;font-size:2.8em;text-align:center;line-height:96px;border:4px dashed #cc5de8;border-radius:18px">'+(i+1)+'</div>');slots.append(d);return d});
+ const f=$('<div class="lf"></div>');
+ const items=shuffle(st.map((x,i)=>({x,i})));
+ items.forEach(it=>{const b=$(`<button class="lt" style="width:120px;height:120px;border-radius:24px;font-size:3.4em">${it.x[0]}</button>`);
+  b.onclick=()=>{if(b.classList.contains("used"))return;say(it.x[1]);
+   if(it.i==pos){sl[pos].textContent=it.x[0];sl[pos].style.border="4px solid #51cf66";b.style.opacity=".25";b.classList.add("used");pos++;beep([660,784],.06);if(pos==st.length)setTimeout(finish,1500)}
+   else{err++;b.classList.add("ko");beep([220,180],.15);setTimeout(()=>b.classList.remove("ko"),500)}};f.append(b)});
+ card.append(hear,slots,f);app.append(card);
+ function finish(){const n=err==0?3:err<=2?2:1;award(s.id,n);beep([523,659,784,1047,1319,1568],.1);confetti(140);say("Bravo ! "+st.map(x=>x[1]).join(" "));
+  const m=$('<div><div class="stars">'+"⭐".repeat(n)+'</div></div>');const r=$('<button class="ok-btn">🔁 Encore</button>'),b=$('<button>↩️ Retour</button>');
+  r.onclick=()=>ordreGame(s);b.onclick=()=>story(s);m.append(r,$("<span> </span>"),b);app.append(m)}
+ setTimeout(()=>hear.onclick(),300)}
 function near(t,N,k=4,min=0){const s=new Set([t]);while(s.size<k)s.add(min+rnd(N-min));return shuffle([...s])}
 function home(){stop();tot();app.innerHTML="<h1>Que veux-tu faire ?</h1>";
  const g=$('<div class="big"></div>');
- [["alpha","🔤","L'alphabet","c1"],["num","🔢","Les chiffres","c0"],["song","🎵","Les comptines","c2"]].forEach(([k,e,t,c])=>{const b=$(`<button class="tile ${c}"><span class="em">${e}</span>${t}</button>`);b.onclick=()=>menu(k);g.append(b);if(k=="alpha"||k=="num"||k=="song")b.onmouseup=()=>say(t)});
+ [["alpha","🔤","L'alphabet","c1"],["num","🔢","Les chiffres","c0"],["color","🖍️","Mots à colorier","c4"],["name","✏️","Mon prénom","c5"],["story","📖","Histoires","c3"],["song","🎵","Les comptines","c2"]].forEach(([k,e,t,c])=>{const b=$(`<button class="tile ${c}"><span class="em">${e}</span>${t}</button>`);b.onclick=()=>menu(k);g.append(b);if(k=="alpha"||k=="num"||k=="song")b.onmouseup=()=>say(t)});
  app.append(g);say("Que veux-tu faire ?")}
 function menu(k){stop();app.innerHTML="";
- const title={alpha:"🔤 L'alphabet",num:"🔢 Les chiffres",song:"🎵 Les comptines"}[k];app.append($(`<h1>${title}</h1>`));
+ const title={alpha:"🔤 L'alphabet",num:"🔢 Les chiffres",song:"🎵 Les comptines",color:"🖍️ Mots à colorier",name:"✏️ Mon prénom",story:"📖 Histoires"}[k];app.append($(`<h1>${title}</h1>`));
  const g=$('<div class="big"></div>');
- const list=k=="song"?SONGS.map(s=>({id:s.id,t:s.t,e:s.e,run:()=>song(s)})):GAMES[k];
+ const list=k=="song"?SONGS.map(s=>({id:s.id,t:s.t,e:s.e,run:()=>song(s)})):k=="story"?STORIES.map(s=>({id:s.id,t:s.t,e:s.e,run:()=>story(s)})):GAMES[k];
  list.forEach((x,i)=>{const b=$(`<button class="tile ${COL[i%6]}"><span class="em">${x.e}</span>${x.t}<small>${"⭐".repeat((ST[x.id]||{}).best||0)||"☆☆☆"}</small></button>`);b.onclick=()=>{x.run()};g.append(b)});
  app.append(g)}
 function learnAlpha(){stop();app.innerHTML="<h1>Touche une lettre</h1>";
@@ -110,23 +257,23 @@ function song(s){stop();app.innerHTML=`<h1>${s.e} ${s.t}</h1>`;
  play.onclick=()=>{stop();const tok=++playing;let k=0;(function nxt(){if(tok!=playing)return;els.forEach((e,j)=>e.classList.toggle("on",j==k));if(k>=s.lines.length){beep([523,659,784,1047]);confetti(60);award(s.id,3);return}const u=new SpeechSynthesisUtterance(s.lines[k]);u.lang="fr-FR";u.rate=.7;u.pitch=1.25;u.onend=()=>{k++;nxt()};u.onerror=()=>{k++;nxt()};speechSynthesis.speak(u)})()};
  st.onclick=()=>{stop();els.forEach(e=>e.classList.remove("on"))};
  row.append(play,st);app.append(row,c)}
-function quiz(id,title,gen){stop();let i=0,err=0,N=5;
+function quiz(id,title,gen,N0,back0){stop();let i=0,err=0,N=N0||5;
  function next(){if(i>=N)return end();show(gen());i++}
  function bar(){return'<div class="dots">'+Array.from({length:N},(_,j)=>`<div class="dot ${j<i?"on":""}"></div>`).join("")+"</div>"}
- function show(q){app.innerHTML="<h1>"+title+"</h1>"+bar();
+ function show(q){app.innerHTML="<h1>"+title+"</h1>"+bar();if(back0){const bb=$("<button class='hb'>⬅ Retour à l'histoire</button>");bb.onclick=back0;app.insertBefore(bb,app.firstChild)}
   const card=$('<div class="card"></div>');const hear=$('<button class="hb">🔊 Écouter</button>');hear.onclick=()=>say(q.say);card.append(hear);app.append(card);
   if(q.give){let sel=new Set();const g=$('<div></div>');for(let j=0;j<10;j++){const it=$(`<span class="item">${q.obj}</span>`);it.onclick=()=>{sel.has(j)?sel.delete(j):sel.add(j);it.classList.toggle("sel");beep([500+sel.size*40],.05)};g.append(it)}
    const ok=$('<button class="ok-btn" style="margin-top:14px">✅ Valider</button>');ok.onclick=()=>{if(sel.size==q.give)good();else bad(g)};card.append(g,ok)}
   else{card.append($('<div>'+q.show+'</div>'));const o=$('<div class="opts"></div>');
-   q.opts.forEach(x=>{const b=$(`<button class="opt">${x.h}</button>`);b.onclick=()=>{if(x.s)say(x.s);if(x.v===q.ok){b.classList.add("ok");setTimeout(good,x.s?900:300)}else{b.classList.add("ko");err++;beep([220,180],.15);setTimeout(()=>b.classList.remove("ko"),500)}};o.append(b)});card.append(o)}
+   q.opts.forEach(x=>{const b=$(`<button class="opt${q.txt?" txt":""}">${x.h}</button>`);b.onclick=()=>{if(x.s)say(x.s);if(x.v===q.ok){b.classList.add("ok");setTimeout(good,x.s?900:300)}else{b.classList.add("ko");err++;beep([220,180],.15);setTimeout(()=>b.classList.remove("ko"),500)}};o.append(b)});card.append(o)}
   setTimeout(()=>say(q.say),300)}
  function good(){beep([523,659,784,1047],.09);confetti(40);setTimeout(next,900)}
  function bad(el){err++;beep([220,180],.15);el.style.animation="sh .3s";setTimeout(()=>el.style.animation="",400);say("Essaie encore")}
  function end(){const s=err==0?3:err<=2?2:1;award(id,s);app.innerHTML=`<h1>Bravo !</h1><div class="stars">${"⭐".repeat(s)}</div>`;beep([523,659,784,1047,1319,1568],.1);confetti(160);say("Bravo !");
-  const r=$('<button class="ok-btn">🔁 Encore</button>'),b=$('<button>↩️ Retour</button>');r.onclick=()=>quiz(id,title,gen);b.onclick=()=>menu(id[0]=="a"?"alpha":"num");app.append(r,$("<span> </span>"),b)}
+  const r=$('<button class="ok-btn">🔁 Encore</button>'),b=$('<button>↩️ Retour</button>');r.onclick=()=>quiz(id,title,gen,N0,back0);b.onclick=()=>back0?back0():menu(id[0]=="a"?"alpha":"num");app.append(r,$("<span> </span>"),b)}
  next()}
 function parents(){stop();let h='<div class="card" style="text-align:left"><h2>👨‍👩‍👧 Espace parents</h2>';
- const all=[...GAMES.alpha.map(x=>["🔤",x]),...GAMES.num.map(x=>["🔢",x]),...SONGS.map(x=>["🎵",x])];
+ const all=[...GAMES.alpha.map(x=>["🔤",x]),...GAMES.num.map(x=>["🔢",x]),...GAMES.color.map(x=>["🖍️",x]),...GAMES.name.map(x=>["✏️",x]),...STORIES.map(x=>["📖",x]),...SONGS.map(x=>["🎵",x])];
  all.forEach(([c,x])=>{const o=ST[x.id]||{};h+=`<div class="row"><span>${c} ${x.t}</span><span>${o.plays||0} fois · ${"⭐".repeat(o.best||0)||"–"}</span></div>`});
  h+='</div>';app.innerHTML=h;const b=$('<button style="background:#ffe3e3">🗑️ Tout effacer</button>');b.onclick=()=>{if(confirm("Tout effacer ?")){ST={};save();parents()}};app.append(b)}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
