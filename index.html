@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Mes premiers pas - Moyenne section</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ff7eb3">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:"Comic Sans MS","Trebuchet MS",Verdana,sans-serif;background:linear-gradient(#c9f0ff,#fff3c4);min-height:100vh;color:#33336b;font-size:24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#ff7eb3;color:#fff}
+header span{font-size:1.3em}
+button{font:inherit;cursor:pointer;border:none;border-radius:24px;box-shadow:0 6px 0 #0003;background:#fff;color:#33336b;padding:12px 20px}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #0003}
+.hb{background:#fff;font-size:1.3em;padding:6px 14px}
+main{max-width:900px;margin:0 auto;padding:16px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.tile{font-size:1.2em;padding:26px 10px;color:#fff;text-shadow:0 2px 0 #0003}
+.tile .em{display:block;font-size:2.6em}
+.tile small{display:block;font-size:.7em;margin-top:6px}
+.c0{background:#ff6b6b}.c1{background:#4dabf7}.c2{background:#51cf66}.c3{background:#fcc419;color:#5a4300}.c4{background:#cc5de8}.c5{background:#ff922b}
+.letter{font-size:2em;padding:14px 6px;font-weight:bold}
+.card{background:#fff;border-radius:28px;padding:20px;margin:12px 0;box-shadow:0 6px 0 #0002}
+.huge{font-size:6em;line-height:1.1;font-weight:bold}
+.emoji{font-size:3.2em;letter-spacing:.1em;line-height:1.4}
+.opt{font-size:2.6em;font-weight:bold;min-width:110px;min-height:100px;border:6px solid transparent}
+.opt.ko{border-color:#ff6b6b;animation:sh .3s}.opt.ok{border-color:#51cf66;background:#d3f9d8}
+.opts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:10px;justify-content:center;margin:6px 0}
+.dot{width:20px;height:20px;border-radius:50%;background:#dee2e6}.dot.on{background:#fcc419}
+.blank{display:inline-block;min-width:1.2em;border-bottom:6px dashed #cc5de8}
+.item{font-size:2.6em;background:#fff;border-radius:18px;padding:4px 10px;margin:4px}
+.item.sel{background:#fff3bf;outline:5px solid #fcc419;transform:scale(1.15)}
+.line{font-size:1.2em;padding:10px;border-radius:16px;margin:6px 0;cursor:pointer}
+.line.on{background:#ffe066;transform:scale(1.04)}
+.stars{font-size:3em}
+.ok-btn{background:#51cf66;color:#fff;font-size:1.3em}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.row{display:flex;justify-content:space-between;text-align:left;padding:8px 0;border-bottom:1px solid #eee;font-size:.8em}
+</style></head><body>
+<header><button class="hb" onclick="home()">🏠</button><span id="tot"></span><button class="hb" onclick="parents()">👨‍👩‍👧</button></header>
+<main id="app"></main>
+<script>
+const $=h=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstElementChild};
+const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById("app");
+let ST=JSON.parse(localStorage.getItem("ms")||"{}");
+function save(){localStorage.setItem("ms",JSON.stringify(ST));tot()}
+function tot(){document.getElementById("tot").textContent="⭐ "+Object.values(ST).reduce((a,b)=>a+(b.best||0),0)}
+let playing=0;
+function stop(){playing++;try{speechSynthesis.cancel()}catch(e){}}
+function say(t,r=.8){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=r;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+let AC;function beep(n,d=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+i*d;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.start(t);o.stop(t+d*2)})}catch(e){}}
+function confetti(k=100){const c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:99";c.width=innerWidth;c.height=innerHeight;document.body.append(c);const x=c.getContext("2d"),cols=["#ff6b6b","#fcc419","#51cf66","#4dabf7","#cc5de8"];
+ const P=Array.from({length:k},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,vx:Math.random()*4-2,vy:2+Math.random()*4,r:6+Math.random()*8,c:pick(cols),a:0,s:Math.random()<.3}));let f=0;
+ (function l(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.fillStyle=p.c;if(p.s){x.font=p.r*3+"px serif";x.fillText("⭐",p.x,p.y)}else{x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()}});if(++f<130)requestAnimationFrame(l);else c.remove()})()}
+const NAMES=["a","bé","cé","dé","eu","effe","gé","hache","i","ji","ka","elle","emme","enne","o","pé","ku","erre","esse","té","u","vé","double vé","ixe","i grec","zède"];
+const WORDS=[["avion","✈️"],["ballon","🎈"],["chat","🐱"],["dauphin","🐬"],["éléphant","🐘"],["fleur","🌸"],["gâteau","🎂"],["hibou","🦉"],["île","🏝️"],["jus","🧃"],["koala","🐨"],["lion","🦁"],["maison","🏠"],["nuage","☁️"],["ours","🐻"],["pomme","🍎"],["quille","🎳"],["robot","🤖"],["soleil","☀️"],["tortue","🐢"],["usine","🏭"],["voiture","🚗"],["wagon","🚃"],["xylophone","🎶"],["yoyo","🪀"],["zèbre","🦓"]];
+const L=i=>String.fromCharCode(65+i);
+const NUM=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"];
+const OBJ=["🍎","⭐","🐟","🎈","🐞","🍪","🚗","🌸","🐥","🍓"];
+const COL=["c0","c1","c2","c3","c4","c5"];
+const SONGS=[
+{id:"s1",t:"Une souris verte",e:"🐭",lines:["Une souris verte","Qui courait dans l'herbe","Je l'attrape par la queue","Je la montre à ces messieurs","Ces messieurs me disent","Trempez-la dans l'huile","Trempez-la dans l'eau","Ça fera un escargot tout chaud"]},
+{id:"s2",t:"Au clair de la lune",e:"🌙",lines:["Au clair de la lune","Mon ami Pierrot","Prête-moi ta plume","Pour écrire un mot","Ma chandelle est morte","Je n'ai plus de feu","Ouvre-moi ta porte","Pour l'amour de Dieu"]},
+{id:"s3",t:"Frère Jacques",e:"🔔",lines:["Frère Jacques, Frère Jacques","Dormez-vous ? Dormez-vous ?","Sonnez les matines, sonnez les matines","Ding, ding, dong ! Ding, ding, dong !"]},
+{id:"s4",t:"Petit escargot",e:"🐌",lines:["Petit escargot","Porte sur son dos","Sa maisonnette","Aussitôt qu'il pleut","Il est tout heureux","Il sort sa tête"]},
+{id:"s5",t:"Savez-vous planter les choux ?",e:"🥬",lines:["Savez-vous planter les choux","À la mode, à la mode","Savez-vous planter les choux","À la mode de chez nous ?","On les plante avec le pied","À la mode, à la mode","On les plante avec le pied","À la mode de chez nous"]},
+{id:"s6",t:"Meunier, tu dors",e:"🌾",lines:["Meunier, tu dors, ton moulin, ton moulin va trop vite","Meunier, tu dors, ton moulin, ton moulin va trop fort"]}];
+const GAMES={
+ alpha:[{id:"a0",t:"Découvre les lettres",e:"🔤",run:()=>learnAlpha()},
+  {id:"a1",t:"Écoute et touche",e:"👂",run:()=>quiz("a1","Écoute et touche",()=>{const t=rnd(26);return{say:"Touche la lettre "+NAMES[t],show:'<div class="huge">🔊</div>',opts:near(t,26).map(v=>({h:L(v),v,s:NAMES[v]})),ok:t}})},
+  {id:"a2",t:"Quelle lettre au début ?",e:"🅰️",run:()=>quiz("a2","Quelle lettre au début ?",()=>{const t=rnd(26);return{say:"Par quelle lettre commence "+WORDS[t][0]+" ?",show:'<div class="huge">'+WORDS[t][1]+'</div><div>'+WORDS[t][0]+'</div>',opts:near(t,26,3).map(v=>({h:L(v),v,s:NAMES[v]})),ok:t}})},
+  {id:"a3",t:"La lettre qui manque",e:"❓",run:()=>quiz("a3","La lettre qui manque",()=>{const s=rnd(21),b=1+rnd(3),t=s+b;const seq=[0,1,2,3,4].map(j=>j==b?'<span class="blank">&nbsp;</span>':L(s+j)).join(" ");return{say:"Quelle lettre manque ?",show:'<div class="huge" style="font-size:3.5em">'+seq+'</div>',opts:near(t,26,3).map(v=>({h:L(v),v,s:NAMES[v]})),ok:t}})},
+  {id:"a4",t:"Grande et petite lettre",e:"🔠",run:()=>quiz("a4","Grande et petite lettre",()=>{const t=rnd(26);return{say:"Trouve la même lettre en grand",show:'<div class="huge">'+L(t).toLowerCase()+'</div>',opts:near(t,26,3).map(v=>({h:L(v),v,s:NAMES[v]})),ok:t}})}],
+ num:[{id:"n0",t:"Découvre les chiffres",e:"🔢",run:()=>learnNum()},
+  {id:"n1",t:"Combien ?",e:"🧮",run:()=>quiz("n1","Combien ?",()=>{const n=1+rnd(6);return{say:"Combien y en a-t-il ?",show:'<div class="emoji">'+pick(OBJ).repeat(n)+'</div>',opts:near(n,11,3,1).map(v=>({h:v,v,s:NUM[v]})),ok:n}})},
+  {id:"n2",t:"Écoute et touche",e:"👂",run:()=>quiz("n2","Écoute et touche",()=>{const t=rnd(11);return{say:"Touche le chiffre "+NUM[t],show:'<div class="huge">🔊</div>',opts:near(t,11).map(v=>({h:v,v,s:NUM[v]})),ok:t}})},
+  {id:"n3",t:"Donne-moi…",e:"🧺",run:()=>quiz("n3","Donne-moi…",()=>{const n=1+rnd(8);return{give:n,obj:pick(OBJ),say:"Touche "+NUM[n]+(n>1?" objets":" objet")+", puis valide."}})},
+  {id:"n4",t:"Où y en a-t-il le plus ?",e:"⚖️",run:()=>quiz("n4","Où y en a-t-il le plus ?",()=>{let a=1+rnd(8),b=1+rnd(8);while(a==b)b=1+rnd(8);const o=pick(OBJ);return{say:"Où y en a-t-il le plus ?",show:"",opts:[{h:'<span style="font-size:.7em">'+o.repeat(a)+'</span>',v:0},{h:'<span style="font-size:.7em">'+o.repeat(b)+'</span>',v:1}],ok:a>b?0:1,wide:1}})},
+  {id:"n5",t:"Le chiffre qui manque",e:"❓",run:()=>quiz("n5","Le chiffre qui manque",()=>{const s=rnd(7),b=1+rnd(3),t=s+b;const seq=[0,1,2,3,4].map(j=>j==b?'<span class="blank">&nbsp;</span>':s+j).join(" ");return{say:"Quel chiffre manque ?",show:'<div class="huge" style="font-size:3.5em">'+seq+'</div>',opts:near(t,11,3).map(v=>({h:v,v,s:NUM[v]})),ok:t}})},
+  {id:"n6",t:"Le chiffre et les objets",e:"🎯",run:()=>quiz("n6","Le chiffre et les objets",()=>{const n=1+rnd(8);const o=pick(OBJ);return{say:"Trouve le bon nombre d'objets pour le chiffre "+NUM[n],show:'<div class="huge">'+n+'</div>',opts:near(n,11,3,1).map(v=>({h:'<span style="font-size:.6em">'+o.repeat(v)+'</span>',v,s:NUM[v]})),ok:n,wide:1}})}]};
+function near(t,N,k=4,min=0){const s=new Set([t]);while(s.size<k)s.add(min+rnd(N-min));return shuffle([...s])}
+function home(){stop();tot();app.innerHTML="<h1>Que veux-tu faire ?</h1>";
+ const g=$('<div class="big"></div>');
+ [["alpha","🔤","L'alphabet","c1"],["num","🔢","Les chiffres","c0"],["song","🎵","Les comptines","c2"]].forEach(([k,e,t,c])=>{const b=$(`<button class="tile ${c}"><span class="em">${e}</span>${t}</button>`);b.onclick=()=>menu(k);g.append(b);if(k=="alpha"||k=="num"||k=="song")b.onmouseup=()=>say(t)});
+ app.append(g);say("Que veux-tu faire ?")}
+function menu(k){stop();app.innerHTML="";
+ const title={alpha:"🔤 L'alphabet",num:"🔢 Les chiffres",song:"🎵 Les comptines"}[k];app.append($(`<h1>${title}</h1>`));
+ const g=$('<div class="big"></div>');
+ const list=k=="song"?SONGS.map(s=>({id:s.id,t:s.t,e:s.e,run:()=>song(s)})):GAMES[k];
+ list.forEach((x,i)=>{const b=$(`<button class="tile ${COL[i%6]}"><span class="em">${x.e}</span>${x.t}<small>${"⭐".repeat((ST[x.id]||{}).best||0)||"☆☆☆"}</small></button>`);b.onclick=()=>{x.run()};g.append(b)});
+ app.append(g)}
+function learnAlpha(){stop();app.innerHTML="<h1>Touche une lettre</h1>";
+ const show=$('<div class="card" id="sh"><div class="huge">A a</div><div class="emoji">✈️</div><div>A comme avion</div></div>');app.append(show);
+ const g=$('<div class="grid"></div>');
+ for(let i=0;i<26;i++){const b=$(`<button class="tile letter ${COL[i%6]}">${L(i)} ${L(i).toLowerCase()}</button>`);b.onclick=()=>{show.innerHTML=`<div class="huge">${L(i)} ${L(i).toLowerCase()}</div><div class="emoji">${WORDS[i][1]}</div><div>${L(i)} comme ${WORDS[i][0]}</div>`;say(NAMES[i]+" comme "+WORDS[i][0])};g.append(b)}
+ app.append(g);award("a0")}
+function learnNum(){stop();app.innerHTML="<h1>Touche un chiffre</h1>";
+ const show=$('<div class="card"><div class="huge">3</div><div class="emoji">🍎🍎🍎</div><div>trois</div></div>');app.append(show);
+ const g=$('<div class="grid"></div>');
+ for(let i=0;i<=10;i++){const b=$(`<button class="tile letter ${COL[i%6]}">${i}</button>`);b.onclick=()=>{const o=OBJ[i%OBJ.length];show.innerHTML=`<div class="huge">${i}</div><div class="emoji">${i?o.repeat(i):"∅"}</div><div>${NUM[i]}</div>`;say(NUM[i])};g.append(b)}
+ app.append(g);award("n0")}
+function award(id,s=1){const o=ST[id]||{best:0,plays:0};o.plays++;o.best=Math.max(o.best,s);ST[id]=o;save()}
+function song(s){stop();app.innerHTML=`<h1>${s.e} ${s.t}</h1>`;
+ const c=$('<div class="card"></div>');const els=s.lines.map((l,i)=>{const d=$(`<div class="line">${l}</div>`);d.onclick=()=>{stop();say(l,.75)};c.append(d);return d});
+ const row=$('<div class="opts"></div>');
+ const play=$('<button class="ok-btn">▶️ Chante avec moi</button>'),st=$('<button>⏹️</button>');
+ play.onclick=()=>{stop();const tok=++playing;let k=0;(function nxt(){if(tok!=playing)return;els.forEach((e,j)=>e.classList.toggle("on",j==k));if(k>=s.lines.length){beep([523,659,784,1047]);confetti(60);award(s.id,3);return}const u=new SpeechSynthesisUtterance(s.lines[k]);u.lang="fr-FR";u.rate=.7;u.pitch=1.25;u.onend=()=>{k++;nxt()};u.onerror=()=>{k++;nxt()};speechSynthesis.speak(u)})()};
+ st.onclick=()=>{stop();els.forEach(e=>e.classList.remove("on"))};
+ row.append(play,st);app.append(row,c)}
+function quiz(id,title,gen){stop();let i=0,err=0,N=5;
+ function next(){if(i>=N)return end();show(gen());i++}
+ function bar(){return'<div class="dots">'+Array.from({length:N},(_,j)=>`<div class="dot ${j<i?"on":""}"></div>`).join("")+"</div>"}
+ function show(q){app.innerHTML="<h1>"+title+"</h1>"+bar();
+  const card=$('<div class="card"></div>');const hear=$('<button class="hb">🔊 Écouter</button>');hear.onclick=()=>say(q.say);card.append(hear);app.append(card);
+  if(q.give){let sel=new Set();const g=$('<div></div>');for(let j=0;j<10;j++){const it=$(`<span class="item">${q.obj}</span>`);it.onclick=()=>{sel.has(j)?sel.delete(j):sel.add(j);it.classList.toggle("sel");beep([500+sel.size*40],.05)};g.append(it)}
+   const ok=$('<button class="ok-btn" style="margin-top:14px">✅ Valider</button>');ok.onclick=()=>{if(sel.size==q.give)good();else bad(g)};card.append(g,ok)}
+  else{card.append($('<div>'+q.show+'</div>'));const o=$('<div class="opts"></div>');
+   q.opts.forEach(x=>{const b=$(`<button class="opt">${x.h}</button>`);b.onclick=()=>{if(x.s)say(x.s);if(x.v===q.ok){b.classList.add("ok");setTimeout(good,x.s?900:300)}else{b.classList.add("ko");err++;beep([220,180],.15);setTimeout(()=>b.classList.remove("ko"),500)}};o.append(b)});card.append(o)}
+  setTimeout(()=>say(q.say),300)}
+ function good(){beep([523,659,784,1047],.09);confetti(40);setTimeout(next,900)}
+ function bad(el){err++;beep([220,180],.15);el.style.animation="sh .3s";setTimeout(()=>el.style.animation="",400);say("Essaie encore")}
+ function end(){const s=err==0?3:err<=2?2:1;award(id,s);app.innerHTML=`<h1>Bravo !</h1><div class="stars">${"⭐".repeat(s)}</div>`;beep([523,659,784,1047,1319,1568],.1);confetti(160);say("Bravo !");
+  const r=$('<button class="ok-btn">🔁 Encore</button>'),b=$('<button>↩️ Retour</button>');r.onclick=()=>quiz(id,title,gen);b.onclick=()=>menu(id[0]=="a"?"alpha":"num");app.append(r,$("<span> </span>"),b)}
+ next()}
+function parents(){stop();let h='<div class="card" style="text-align:left"><h2>👨‍👩‍👧 Espace parents</h2>';
+ const all=[...GAMES.alpha.map(x=>["🔤",x]),...GAMES.num.map(x=>["🔢",x]),...SONGS.map(x=>["🎵",x])];
+ all.forEach(([c,x])=>{const o=ST[x.id]||{};h+=`<div class="row"><span>${c} ${x.t}</span><span>${o.plays||0} fois · ${"⭐".repeat(o.best||0)||"–"}</span></div>`});
+ h+='</div>';app.innerHTML=h;const b=$('<button style="background:#ffe3e3">🗑️ Tout effacer</button>');b.onclick=()=>{if(confirm("Tout effacer ?")){ST={};save();parents()}};app.append(b)}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+home();
+</script></body></html>
